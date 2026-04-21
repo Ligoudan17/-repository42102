@@ -1,5 +1,6 @@
 package com.hrms.resume.entity;
 
+import com.hrms.resume.constant.ResumeConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -94,7 +95,7 @@ public class Resume {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
         if (status == null) {
-            status = "待审核";
+            status = ResumeConstants.DEFAULT_STATUS;
         }
     }
 
