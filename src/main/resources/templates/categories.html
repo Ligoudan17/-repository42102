@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout :: head('分类管理 - 人力资源简历管理系统')"></head>
+<body>
+    <nav th:replace="layout :: navbar"></nav>
+    <div th:replace="layout :: sidebar"></div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">分类管理</h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                    <i class="bi bi-plus-circle"></i> 新增分类
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">分类列表</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>分类名称</th>
+                                        <th>简历数量</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoryTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">分类统计</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height: 400px;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">新增分类</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCategoryForm">
+                        <div class="mb-3">
+                            <label class="form-label">分类名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="categoryName" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">描述</label>
+                            <textarea class="form-control" id="categoryDescription" name="description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCategory()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editCategoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">编辑分类</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editCategoryForm">
+                        <input type="hidden" id="editCategoryId">
+                        <div class="mb-3">
+                            <label class="form-label">分类名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editCategoryName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">描述</label>
+                            <textarea class="form-control" id="editCategoryDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="updateCategory()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        let categories = [];
+        let categoryChart = null;
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories');
+                categories = await response.json();
+                renderTable(categories);
+                renderChart(categories);
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        async function loadResumeCountForCategory(categoryId) {
+            try {
+                const response = await fetch(`/api/resumes/category/${categoryId}`);
+                const resumes = await response.json();
+                return resumes.length;
+            } catch (error) {
+                console.error('Error loading resume count:', error);
+                return 0;
+            }
+        }
+
+        async function renderTable(categories) {
+            const tbody = document.getElementById('categoryTableBody');
+            tbody.innerHTML = '';
+
+            if (categories.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">暂无分类</td></tr>';
+                return;
+            }
+
+            for (const category of categories) {
+                const resumeCount = await loadResumeCountForCategory(category.id);
+                const row = `
+                    <tr>
+                        <td>${category.id}</td>
+                        <td>${category.name}</td>
+                        <td><span class="badge bg-info">${resumeCount}</span></td>
+                        <td>${formatDate(category.createdAt)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning me-1" onclick="editCategory(${category.id})" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteCategory(${category.id})" title="删除">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            }
+        }
+
+        async function renderChart(categories) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            const labels = categories.map(c => c.name);
+            const data = [];
+            
+            for (const category of categories) {
+                const count = await loadResumeCountForCategory(category.id);
+                data.push(count);
+            }
+            
+            const colors = [
+                '#007bff',
+                '#6610f2',
+                '#6f42c1',
+                '#e83e8c',
+                '#fd7e14',
+                '#28a745',
+                '#20c997',
+                '#17a2b8'
+            ];
+            
+            if (categoryChart) {
+                categoryChart.destroy();
+            }
+            
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        async function saveCategory() {
+            const name = document.getElementById('categoryName').value;
+            const description = document.getElementById('categoryDescription').value;
+            
+            if (!name.trim()) {
+                alert('请输入分类名称');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/categories', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, description })
+                });
+                
+                if (response.ok) {
+                    alert('保存成功！');
+                    bootstrap.Modal.getInstance(document.getElementById('addCategoryModal')).hide();
+                    document.getElementById('addCategoryForm').reset();
+                    loadCategories();
+                } else if (response.status === 400) {
+                    alert('分类名称已存在');
+                } else {
+                    alert('保存失败，请重试');
+                }
+            } catch (error) {
+                console.error('Error saving category:', error);
+                alert('保存失败，请重试');
+            }
+        }
+
+        function editCategory(id) {
+            const category = categories.find(c => c.id === id);
+            if (category) {
+                document.getElementById('editCategoryId').value = category.id;
+                document.getElementById('editCategoryName').value = category.name;
+                document.getElementById('editCategoryDescription').value = category.description || '';
+                new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
+            }
+        }
+
+        async function updateCategory() {
+            const id = parseInt(document.getElementById('editCategoryId').value);
+            const name = document.getElementById('editCategoryName').value;
+            const description = document.getElementById('editCategoryDescription').value;
+            
+            if (!name.trim()) {
+                alert('请输入分类名称');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/categories/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ id, name, description })
+                });
+                
+                if (response.ok) {
+                    alert('更新成功！');
+                    bootstrap.Modal.getInstance(document.getElementById('editCategoryModal')).hide();
+                    loadCategories();
+                } else {
+                    alert('更新失败，请重试');
+                }
+            } catch (error) {
+                console.error('Error updating category:', error);
+                alert('更新失败，请重试');
+            }
+        }
+
+        async function deleteCategory(id) {
+            if (confirm('确定要删除这个分类吗？')) {
+                try {
+                    await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+                    loadCategories();
+                } catch (error) {
+                    console.error('Error deleting category:', error);
+                    alert('删除失败');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
