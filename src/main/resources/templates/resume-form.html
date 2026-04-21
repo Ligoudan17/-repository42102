@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout :: head('简历表单 - 人力资源简历管理系统')"></head>
+<body>
+    <nav th:replace="layout :: navbar"></nav>
+    <div th:replace="layout :: sidebar"></div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2" id="pageTitle">录入简历</h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+                <a href="/resumes" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> 返回列表
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <form id="resumeForm">
+                    <ul class="nav nav-tabs mb-4" id="resumeTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#basicTab">基本信息</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#educationTab">教育背景</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#workTab">工作经历</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#otherTab">其他信息</a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="resumeTabContent">
+                        <div class="tab-pane fade show active" id="basicTab">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="name" name="name" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">性别</label>
+                                    <select class="form-select" id="gender" name="gender">
+                                        <option value="">请选择</option>
+                                        <option value="男">男</option>
+                                        <option value="女">女</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">出生日期</label>
+                                    <input type="date" class="form-control" id="birthDate" name="birthDate">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">电话</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">邮箱</label>
+                                    <input type="email" class="form-control" id="email" name="email">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">地址</label>
+                                    <input type="text" class="form-control" id="address" name="address">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">分类</label>
+                                    <select class="form-select" id="categoryId" name="categoryId">
+                                        <option value="">请选择分类</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">状态</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="待审核">待审核</option>
+                                        <option value="已通过">已通过</option>
+                                        <option value="已拒绝">已拒绝</option>
+                                        <option value="已面试">已面试</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="educationTab">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">学历</label>
+                                    <select class="form-select" id="education" name="education">
+                                        <option value="">请选择</option>
+                                        <option value="高中">高中</option>
+                                        <option value="大专">大专</option>
+                                        <option value="本科">本科</option>
+                                        <option value="硕士">硕士</option>
+                                        <option value="博士">博士</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">专业</label>
+                                    <input type="text" class="form-control" id="major" name="major">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">学校</label>
+                                    <input type="text" class="form-control" id="university" name="university">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">毕业时间</label>
+                                    <input type="date" class="form-control" id="graduationDate" name="graduationDate">
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">教育经历详情</label>
+                                    <textarea class="form-control" id="educationBackground" name="educationBackground" rows="4" placeholder="请输入详细的教育背景"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="workTab">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">工作年限</label>
+                                    <input type="number" class="form-control" id="workExperienceYears" name="workExperienceYears" min="0">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">当前职位</label>
+                                    <input type="text" class="form-control" id="currentPosition" name="currentPosition">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">应聘职位</label>
+                                    <input type="text" class="form-control" id="expectedPosition" name="expectedPosition">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">期望薪资</label>
+                                    <input type="text" class="form-control" id="expectedSalary" name="expectedSalary" placeholder="例如：15K-20K">
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">工作经历详情</label>
+                                    <textarea class="form-control" id="workExperience" name="workExperience" rows="4" placeholder="请输入详细的工作经历"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="otherTab">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">技能</label>
+                                    <textarea class="form-control" id="skills" name="skills" rows="3" placeholder="请输入技能信息"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">来源</label>
+                                    <input type="text" class="form-control" id="source" name="source" placeholder="例如：智联招聘、BOSS直聘">
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">自我介绍</label>
+                                    <textarea class="form-control" id="selfIntroduction" name="selfIntroduction" rows="4" placeholder="请输入自我介绍"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="bi bi-save"></i> 保存
+                        </button>
+                        <button type="reset" class="btn btn-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i> 重置
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        let resumeId = null;
+
+        function getResumeIdFromUrl() {
+            const path = window.location.pathname;
+            const match = path.match(/\/resumes\/edit\/(\d+)/);
+            return match ? match[1] : null;
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories');
+                const categories = await response.json();
+                const select = document.getElementById('categoryId');
+                
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.id;
+                    option.textContent = category.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                    console.error('Error loading categories:', error);
+                }
+        }
+
+        async function loadResume(id) {
+            try {
+                const response = await fetch(`/api/resumes/${id}`);
+                const resume = await response.json();
+                
+                document.getElementById('name').value = resume.name || '';
+                document.getElementById('gender').value = resume.gender || '';
+                document.getElementById('birthDate').value = resume.birthDate || '';
+                document.getElementById('phone').value = resume.phone || '';
+                document.getElementById('email').value = resume.email || '';
+                document.getElementById('address').value = resume.address || '';
+                document.getElementById('education').value = resume.education || '';
+                document.getElementById('major').value = resume.major || '';
+                document.getElementById('university').value = resume.university || '';
+                document.getElementById('graduationDate').value = resume.graduationDate || '';
+                document.getElementById('workExperienceYears').value = resume.workExperienceYears || '';
+                document.getElementById('currentPosition').value = resume.currentPosition || '';
+                document.getElementById('expectedPosition').value = resume.expectedPosition || '';
+                document.getElementById('expectedSalary').value = resume.expectedSalary || '';
+                document.getElementById('skills').value = resume.skills || '';
+                document.getElementById('workExperience').value = resume.workExperience || '';
+                document.getElementById('educationBackground').value = resume.educationBackground || '';
+                document.getElementById('selfIntroduction').value = resume.selfIntroduction || '';
+                document.getElementById('status').value = resume.status || '待审核';
+                document.getElementById('source').value = resume.source || '';
+                
+                if (resume.category) {
+                    document.getElementById('categoryId').value = resume.category.id || '';
+                }
+                
+                document.getElementById('pageTitle').textContent = '编辑简历';
+            } catch (error) {
+                console.error('Error loading resume:', error);
+                alert('加载简历信息失败');
+            }
+        }
+
+        function collectFormData() {
+            const form = document.getElementById('resumeForm');
+            const formData = new FormData(form);
+            
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+            
+            if (data.categoryId) {
+                data.category = { id: parseInt(data.categoryId) };
+                delete data.categoryId;
+            } else {
+                delete data.categoryId;
+            }
+            
+            if (data.workExperienceYears) {
+                data.workExperienceYears = parseInt(data.workExperienceYears);
+            }
+            
+            if (resumeId) {
+                data.id = parseInt(resumeId);
+            }
+            
+            return data;
+        }
+
+        async function saveResume(data) {
+            const isEdit = resumeId !== null;
+            const url = isEdit ? `/api/resumes/${resumeId}` : '/api/resumes';
+            const method = isEdit ? 'PUT' : 'POST';
+            
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert(isEdit ? '更新成功！' : '保存成功！');
+                    window.location.href = '/resumes';
+                } else {
+                    alert('保存失败，请重试');
+                }
+            } catch (error) {
+                console.error('Error saving resume:', error);
+                alert('保存失败，请重试');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+            
+            resumeId = getResumeIdFromUrl();
+            if (resumeId) {
+                loadResume(resumeId);
+            }
+            
+            document.getElementById('resumeForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const data = collectFormData();
+                saveResume(data);
+            });
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
